@@ -1,7 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore.Storage.ValueConversion.Internal;
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using TickeMa.Core.Contracts;
-using TickeMa.Core.Domain;
 using TickeMa.Core.Schema;
 using TickeMa.Core.ValueObjects;
 
@@ -22,13 +20,13 @@ namespace TickeMa.Core.Booking
         /// <summary>
         /// Create the sofa.
         /// </summary>
-        /// <param name="command"></param>
+        /// <param name="cmd"></param>
         /// <returns></returns>
         /// <exception cref="ArgumentException">Thrown when there are collisions or disconnected slices.</exception>
-        public static Sofa CreateSofa(SofaCreateCommand command)
+        public static Sofa CreateSofa(SofaCreateCommand cmd)
         {
-            var currentSchema = command.Slices.Select(x => x.Coordinates).ToImmutableHashSet();
-            if (currentSchema.Count < command.Slices.Count) throw new ArgumentException("Collisions are discovered!");
+            var currentSchema = cmd.Slices.ToImmutableHashSet();
+            if (currentSchema.Count < cmd.Slices.Count) throw new ArgumentException("Collisions are discovered!");
             var verifiedSchema = new HashSet<Coordinates>();
             var queue = new Queue<Coordinates>();
             var startNode = currentSchema.First();
@@ -45,10 +43,9 @@ namespace TickeMa.Core.Booking
             }
             if (verifiedSchema.Count != currentSchema.Count)
                 throw new ArgumentException("Some slices are not connected between each other!");
-            return Create(() => new Sofa
-            {
-                Slices = command.Slices.ToList(),
-            }, command);
+            var sofa = Create(() => new Sofa(), cmd);
+            sofa.Slices.AddRange(cmd.Slices.Select(cord => SofaSlice.Create(new SofaSliceCreateCommand(sofa.Hall, cord, sofa))));
+            return sofa;
         }
         //Works.
         /// <summary>
@@ -103,33 +100,6 @@ namespace TickeMa.Core.Booking
             }
             var right = new Coordinates (x: coordinates.X + 1, y: coordinates.Y);
             if (schema.Contains(right)) yield return right;
-        }
-    }
-    public sealed record SofaCreateCommand : BookableElementCreateCommand
-    {
-        public IReadOnlyCollection<SofaSlice> Slices;
-        public SofaCreateCommand(Hall hall, string row, string number, IReadOnlyCollection<SofaSlice> slices) : base(hall, row, number)
-        {
-            if (slices is null || slices.Count == 0)
-                throw new ArgumentException("Slices are not specified!");
-            Slices = slices;
-        }
-    }
-    public abstract record BookableElementCreateCommand
-    {
-        public Hall Hall;
-        public string Row;
-        public string Number;
-        public BookableElementCreateCommand(Hall hall, string row, string number)
-        {
-            ArgumentNullException.ThrowIfNull(hall);
-            if (string.IsNullOrWhiteSpace(row) || string.IsNullOrWhiteSpace(number))
-                throw new ArgumentException("Row or/and number can't be null or empty!");
-            if (hall.IsDeleted)
-                throw new ArgumentException("Can't add the sofa in the deleted hall!");
-            Hall = hall;
-            Row = row;
-            Number = number;
         }
     }
 }

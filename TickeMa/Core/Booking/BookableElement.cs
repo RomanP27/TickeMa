@@ -1,4 +1,5 @@
-﻿using TickeMa.Core.Domain;
+﻿using TickeMa.Core.Booking.Commands;
+using TickeMa.Core.Domain;
 
 namespace TickeMa.Core.Booking
 {
@@ -25,7 +26,7 @@ namespace TickeMa.Core.Booking
             }
         } = string.Empty;
         protected BookableElement() { }
-        public static T Create<T>(Func<T> func, BookableElementCreateCommand command) where T : BookableElement
+        protected static T Create<T>(Func<T> func, BookableElementCreateCommand command) where T : BookableElement
         {
             var result = func();
             result.Id = Guid.CreateVersion7();

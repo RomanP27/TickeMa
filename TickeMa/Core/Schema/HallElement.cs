@@ -14,16 +14,14 @@ namespace TickeMa.Core.Schema
         public Hall Hall { get; private set; }
         public Guid Id { get; private set; }
         public Coordinates Coordinates { get; private set; }
-        public void SetHall(Hall hall)
-        {
-            Hall = hall;
-            HallId = hall.Id;
-        }
-        public void SetCoordinates(Coordinates coordinates) => Coordinates = coordinates;
-        public static T Create<T>(Func<T> func) where T : HallElement
+        public static T Create<T>(Func<T> func, HallElementCreateCommand command) where T : HallElement
         {
             var result = func();
             result.Id = Guid.CreateVersion7();
+            result.Hall = command.Hall;
+            result.HallId = command.Hall.Id;
+            result.Coordinates = command.Coordinates;
+            result.Type = command.Type;
             return result;
         }
         protected HallElement() { }

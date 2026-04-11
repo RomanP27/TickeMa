@@ -45,17 +45,5 @@ namespace TickeMa.Core.Domain
             Name = newName;
             return true;
         }
-        public void MarkAsDeleted()
-        {
-            IsDeleted = true;
-        }
-        public void SetDeleteStatus()
-        {
-            foreach (var element in Schema)
-            {
-                element.SetDeleteStatus();
-            }
-            IsDeleted = true;
-        }
     }
 }

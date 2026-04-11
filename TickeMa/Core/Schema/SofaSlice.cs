@@ -22,6 +22,7 @@ namespace TickeMa.Core.Schema
             IsDeleted = false;
             return this;
         }
-            
-    }   
+        public static SofaSlice Create(SofaSliceCreateCommand command) => 
+            Create(() => new SofaSlice { Sofa = command.Sofa, SofaId = command.Sofa.Id }, command);
+    }
 }
