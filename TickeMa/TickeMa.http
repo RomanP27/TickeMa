@@ -1,0 +1,6 @@
+@TickeMa_HostAddress = http://localhost:5062
+
+GET {{TickeMa_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
