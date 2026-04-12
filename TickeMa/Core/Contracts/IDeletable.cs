@@ -4,4 +4,8 @@
     {
         void MarkAsDeleted();
     }
+    public interface IDeletable<Tcontext> : IHaveDeleteStatus
+    {
+        void MarkAsDeleted(Tcontext context);
+    }
 }

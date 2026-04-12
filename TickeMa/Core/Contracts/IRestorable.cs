@@ -4,4 +4,8 @@
     {
         T Restore();
     }
+    public interface IRestorable<T, TContext>
+    {
+        T Restore(TContext context);
+    }
 }

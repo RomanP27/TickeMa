@@ -11,9 +11,9 @@ namespace TickeMa.Core.Domain
         public string Name { get; private set; } = string.Empty;
         public HallStatus Status { get; private set; }
         public bool IsDeleted { get; private set; }
-        private readonly List<HallElement> _schema = [];
+        private readonly List<SchemaElement> _schema = [];
         private readonly List<BookableElement> _bookableElements = [];
-        public IReadOnlyCollection<HallElement> Schema => _schema;
+        public IReadOnlyCollection<SchemaElement> Schema => _schema;
         public IReadOnlyCollection<BookableElement> BookableElements => _bookableElements;
         public Hall(string name)
         {
@@ -21,7 +21,7 @@ namespace TickeMa.Core.Domain
         }
 
         private Hall() { }
-        public void SyncElements(IEnumerable<HallElement> elements)
+        public void SyncElements(IEnumerable<SchemaElement> elements)
         {
             var currentSchema = _schema.ToDictionary(e => e.Coordinates);
             foreach (var element in elements)

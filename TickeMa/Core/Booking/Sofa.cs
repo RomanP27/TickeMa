@@ -12,8 +12,9 @@ namespace TickeMa.Core.Booking
     /// </summary>
     public class Sofa : BookableElement, IDeletable, IRestorable<Sofa>
     {
-        public List<SofaSlice> Slices { get; private set; } = [];
+        private List<ChildPoint> _childs = [];
         public bool IsDeleted  { get; private set;  }
+        public IReadOnlyCollection<ChildPoint> Childs => _childs;
         private Sofa() { }
 
         //Works.
@@ -25,8 +26,8 @@ namespace TickeMa.Core.Booking
         /// <exception cref="ArgumentException">Thrown when there are collisions or disconnected slices.</exception>
         public static Sofa CreateSofa(SofaCreateCommand cmd)
         {
-            var currentSchema = cmd.Slices.ToImmutableHashSet();
-            if (currentSchema.Count < cmd.Slices.Count) throw new ArgumentException("Collisions are discovered!");
+            var currentSchema = cmd.Cords.ToImmutableHashSet();
+            if (currentSchema.Count < cmd.Cords.Count) throw new ArgumentException("Collisions are discovered!");
             var verifiedSchema = new HashSet<Coordinates>();
             var queue = new Queue<Coordinates>();
             var startNode = currentSchema.First();
@@ -44,7 +45,7 @@ namespace TickeMa.Core.Booking
             if (verifiedSchema.Count != currentSchema.Count)
                 throw new ArgumentException("Some slices are not connected between each other!");
             var sofa = Create(() => new Sofa(), cmd);
-            sofa.Slices.AddRange(cmd.Slices.Select(cord => SofaSlice.Create(new SofaSliceCreateCommand(sofa.Hall, cord, sofa))));
+            sofa._childs.AddRange(cmd.Cords.Select(cord => ChildPoint.Create(new ChildPointCreateCommand(cord, sofa, Schema.ElementType.SofaSlice))));
             return sofa;
         }
         //Works.
@@ -53,9 +54,9 @@ namespace TickeMa.Core.Booking
         /// </summary>
         public void MarkAsDeleted()
         {
-            foreach (var slice in Slices)
+            foreach (var child in Childs)
             {
-                slice.SetDeleteStatus(this);
+                child.MarkAsDeleted(this);
             }
             IsDeleted = true;
         }
@@ -68,9 +69,9 @@ namespace TickeMa.Core.Booking
         public Sofa Restore()
         {
             if (!IsDeleted) throw new InvalidOperationException("Sofa is not deleted!");
-            foreach (var slice in Slices)
+            foreach (var child in Childs)
             {
-                slice.Restore(this);
+                child.Restore(this);
             }
             IsDeleted = false;
             return this;

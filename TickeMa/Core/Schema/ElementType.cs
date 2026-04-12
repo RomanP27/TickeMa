@@ -1,6 +1,6 @@
 ﻿namespace TickeMa.Core.Enums
 {
-    public enum HallElementType
+    public enum ElementType
     {
         None = 0,
         Seat,

@@ -1,20 +1,23 @@
-﻿using TickeMa.Core.Booking;
-using TickeMa.Core.Contracts;
+﻿using System.ComponentModel;
 using TickeMa.Core.Domain;
-using TickeMa.Core.Enums;
 using TickeMa.Core.ValueObjects;
 
 namespace TickeMa.Core.Schema
 {
-    public abstract class HallElement
+    public abstract class SchemaElement
     {
         public uint Xmin { get; private set; }
         public Guid HallId { get; private set; }
-        public HallElementType Type { get; private set; }
+        public Schema.ElementType Type { get; private set 
+            { 
+                if (value == Schema.ElementType.None) throw new InvalidEnumArgumentException("Elemnt type can't be None!");
+                field = value;
+            }
+        }
         public Hall Hall { get; private set; }
         public Guid Id { get; private set; }
         public Coordinates Coordinates { get; private set; }
-        public static T Create<T>(Func<T> func, HallElementCreateCommand command) where T : HallElement
+        protected static T Create<T>(Func<T> func, SchemaPointCreateCommand command) where T : SchemaElement
         {
             var result = func();
             result.Id = Guid.CreateVersion7();
@@ -24,7 +27,7 @@ namespace TickeMa.Core.Schema
             result.Type = command.Type;
             return result;
         }
-        protected HallElement() { }
+        protected SchemaElement() { }
         
     }
 }

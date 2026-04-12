@@ -31,7 +31,7 @@ namespace TickeMa.Halls.Management
                     return Result<bool>.CreateFailed("Hall did not exist in deleted context", ResultType.NotFound);
                 }
 
-                await db.HallObjects
+                await db.HallSchema
                     .IgnoreQueryFilters()
                     .Where(x => x.HallId == hallId && x.IsDeleted)
                     .ExecuteUpdateAsync(s => s.SetProperty(x => x.IsDeleted, x => false), token);
