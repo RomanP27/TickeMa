@@ -12,9 +12,9 @@ namespace TickeMa.Core.Booking
     /// </summary>
     public class Sofa : BookableElement, IDeletable, IRestorable<Sofa>
     {
-        private List<ChildPoint> _childs = [];
+        private List<ChildDot> _childs = [];
         public bool IsDeleted  { get; private set;  }
-        public IReadOnlyCollection<ChildPoint> Childs => _childs;
+        public IReadOnlyCollection<ChildDot> Childs => _childs;
         private Sofa() { }
 
         //Works.
@@ -45,7 +45,7 @@ namespace TickeMa.Core.Booking
             if (verifiedSchema.Count != currentSchema.Count)
                 throw new ArgumentException("Some slices are not connected between each other!");
             var sofa = Create(() => new Sofa(), cmd);
-            sofa._childs.AddRange(cmd.Cords.Select(cord => ChildPoint.Create(new ChildPointCreateCommand(cord, sofa, Schema.ElementType.SofaSlice))));
+            sofa._childs.AddRange(cmd.Cords.Select(cord => ChildDot.Create(new ChildPointCreateCommand(cord, sofa, Schema.ElementType.ChildDot))));
             return sofa;
         }
         //Works.

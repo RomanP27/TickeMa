@@ -1,11 +1,8 @@
-﻿namespace TickeMa.Core.Enums
+﻿namespace TickeMa.Core.Schema
 {
     public enum ElementType
     {
         None = 0,
-        Seat,
-        Screen,
-        Door,
-        SofaSlice
+        ChildDot
     }
 }

@@ -13,11 +13,11 @@ namespace TickeMa
 
             // Add services to the container.
 
-            builder.Services.AddControllers()
-                .AddJsonOptions(opt => 
-            {
-                opt.JsonSerializerOptions.TypeInfoResolver = new DefaultJsonTypeInfoResolver { Modifiers = { JsonPolymorphismContract.ConfigureHallElements } };
-            });
+            //builder.Services.AddControllers()
+            //    .AddJsonOptions(opt => 
+            //{
+            //    opt.JsonSerializerOptions.TypeInfoResolver = new DefaultJsonTypeInfoResolver { Modifiers = { JsonPolymorphismContract.ConfigureHallElements } };
+            //});
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();

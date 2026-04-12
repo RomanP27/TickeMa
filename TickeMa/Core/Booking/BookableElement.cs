@@ -1,4 +1,5 @@
-﻿using TickeMa.Core.Domain;
+﻿using System.ComponentModel;
+using TickeMa.Core.Domain;
 
 namespace TickeMa.Core.Booking
 {
@@ -8,7 +9,12 @@ namespace TickeMa.Core.Booking
         public Guid Id { get; private set; }
         public Hall Hall { get; private set; }
         public Guid HallId { get; private set; }
-        public ElementType Type { get; private set; }
+        public ElementType Type { get; private set 
+            {
+                if (value is Booking.ElementType.None) throw new InvalidEnumArgumentException("The value can't be null!");
+                field = value;
+            } 
+        }
         public string Row
         {
             get; protected set

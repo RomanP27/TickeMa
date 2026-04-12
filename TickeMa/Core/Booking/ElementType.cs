@@ -1,6 +1,10 @@
-﻿namespace TickeMa.Core.Booking
+﻿using System.Diagnostics.Tracing;
+
+namespace TickeMa.Core.Booking
 {
-    public class ElementType
+    public enum ElementType
     {
+        None = 0,
+        Sofa
     }
 }

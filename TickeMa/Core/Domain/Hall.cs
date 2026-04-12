@@ -21,24 +21,6 @@ namespace TickeMa.Core.Domain
         }
 
         private Hall() { }
-        public void SyncElements(IEnumerable<SchemaElement> elements)
-        {
-            var currentSchema = _schema.ToDictionary(e => e.Coordinates);
-            foreach (var element in elements)
-            {
-                if (currentSchema.TryAdd(element.Coordinates, element)) // Пробуем добавыить элемент. Если получилось, значит место не занято.
-                {
-                    _schema.Add(element);
-                    element.SetHall(this);
-                    continue;
-                }
-                var currentElement = currentSchema[element.Coordinates];
-                if (currentElement.Id != element.Id) // Если элемент с такими координатами уже есть, и это не он же, то это конфликт.
-                    throw new InvalidOperationException($"Coordinates {element.Coordinates} are already occupied by another element.");
-
-
-            }
-        }
         public bool TryRename(string newName)
         {
             if (Name == newName) return false;
