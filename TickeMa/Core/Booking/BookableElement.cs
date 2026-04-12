@@ -1,5 +1,4 @@
-﻿using TickeMa.Core.Booking.Commands;
-using TickeMa.Core.Domain;
+﻿using TickeMa.Core.Domain;
 
 namespace TickeMa.Core.Booking
 {
@@ -9,20 +8,21 @@ namespace TickeMa.Core.Booking
         public Guid Id { get; private set; }
         public Hall Hall { get; private set; }
         public Guid HallId { get; private set; }
+        public ElementType Type { get; private set; }
         public string Row
         {
             get; protected set
             {
-                if (string.IsNullOrWhiteSpace(value)) throw new ArgumentException("Row cannot be null or whitespace.", nameof(value));
-                field = value;
+                ArgumentException.ThrowIfNullOrWhiteSpace(value);
+                field = value.Trim().ToLowerInvariant();
             }
         } = string.Empty;
         public string Number
         {
             get; protected set
             {
-                if (string.IsNullOrWhiteSpace(value)) throw new ArgumentException("Number cannot be null or whitespace.", nameof(value));
-                field = value;
+                ArgumentException.ThrowIfNullOrWhiteSpace(value);
+                field = value.Trim().ToLowerInvariant();
             }
         } = string.Empty;
         protected BookableElement() { }
@@ -30,6 +30,7 @@ namespace TickeMa.Core.Booking
         {
             var result = func();
             result.Id = Guid.CreateVersion7();
+            result.Type = command.Type;
             result.Hall = command.Hall;
             result.HallId = command.Hall.Id;
             result.Row = command.Row;

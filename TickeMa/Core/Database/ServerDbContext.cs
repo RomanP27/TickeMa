@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Npgsql.EntityFrameworkCore.PostgreSQL;
+using TickeMa.Core.Booking;
 using TickeMa.Core.Domain;
 using TickeMa.Core.Enums;
 using TickeMa.Core.Schema;
@@ -10,9 +11,9 @@ namespace TickeMa.Core.Database
     public class ServerDbContext : DbContext
     {
         public ServerDbContext(DbContextOptions<ServerDbContext> opt) : base(opt) { }
-        public DbSet<Hall> Halls { get; set; }
-        public DbSet<HallElement> HallObjects { get; set; }
-
+        public DbSet<Hall> Halls { get; private set; }
+        public DbSet<SchemaElement> HallSchema { get; private set; }
+        public DbSet<BookableElement> BookableElemets { get; private set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -30,7 +31,7 @@ namespace TickeMa.Core.Database
 
             });
             //HallElements
-            modelBuilder.Entity<HallElement>(entity =>
+            modelBuilder.Entity<SchemaElement>(entity =>
             {
                 entity.ToTable("hall_schema", schema: "cinema");
                 entity.Property(e => e.Id).ValueGeneratedOnAdd();
@@ -63,6 +64,13 @@ namespace TickeMa.Core.Database
                       .WithMany(s => s.Slices)
                       .HasForeignKey(s => s.SofaId).OnDelete(DeleteBehavior.Restrict);
             });
+            //BookableElements
+            modelBuilder.Entity<BookableElement>(entity => 
+            {
+                entity.Property(e => e.Id).ValueGeneratedNever();
+
+            
+            })
         }
     }
 }

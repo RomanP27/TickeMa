@@ -23,7 +23,7 @@ namespace TickeMa.Halls.Management
                     return Result<bool>.CreateFailed($"The hall with guid {hallId} not found.", ResultType.NotFound);
                 }
 
-                await db.HallObjects
+                await db.HallSchema
                     .Where(ho => ho.HallId == hallId)
                     .ExecuteUpdateAsync(s => s.SetProperty(ho => ho.IsDeleted, ho => true), token);
 
