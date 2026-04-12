@@ -1,6 +1,4 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Npgsql.EntityFrameworkCore.PostgreSQL;
 using TickeMa.Core.Booking;
 using TickeMa.Core.Domain;
 using TickeMa.Core.Enums;
@@ -23,25 +21,19 @@ namespace TickeMa.Core.Database
             {
                 entity.ToTable("halls", schema: "cinema");
                 entity.HasQueryFilter(e => !e.IsDeleted);
-                entity.Property(e => e.Id).ValueGeneratedOnAdd();
-                // Map Postgres xmin system column as optimistic concurrency token
+                entity.Property(e => e.Id).ValueGeneratedNever();
                 entity.Property(e => e.Xmin).HasColumnName("xmin").IsConcurrencyToken().ValueGeneratedOnAddOrUpdate();
                 entity.HasIndex(e => e.Name).IsUnique().HasFilter("\"is_deleted\" = false");
                 entity.Property(e => e.Status).HasConversion<string>();
-
+                entity.HasMany(e => e.Schema).WithOne(e => e.Hall).HasForeignKey(e => e.HallId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasMany(e => e.BookableElements).WithOne(e => e.Hall).HasForeignKey(e => e.HallId).OnDelete(DeleteBehavior.Restrict);
             });
             //HallElements
             modelBuilder.Entity<SchemaElement>(entity =>
             {
                 entity.ToTable("hall_schema", schema: "cinema");
                 entity.Property(e => e.Id).ValueGeneratedOnAdd();
-                entity.HasQueryFilter(e => !e.IsDeleted);
-                // Map Postgres xmin system column as optimistic concurrency token for elements as well
                 entity.Property(e => e.Xmin).HasColumnName("xmin").IsConcurrencyToken().ValueGeneratedOnAddOrUpdate();
-                // Связь: у объекта один зал, у зала много объектов
-                entity.HasOne(ho => ho.Hall)
-                      .WithMany(h => h.Schema)
-                      .HasForeignKey(ho => ho.HallId).OnDelete(DeleteBehavior.Restrict);
                 entity.ComplexProperty(e => e.Coordinates, x => 
                 {
                     x.Property(cord => cord.X);
@@ -49,28 +41,21 @@ namespace TickeMa.Core.Database
                 });
                 entity.HasIndex(e => new { e.HallId, e.Coordinates.X, e.Coordinates.Y }).IsUnique().HasFilter("\"is_deleted\" = false");
                 entity.HasDiscriminator(e => e.Type)
-                .HasValue<Seat>(HallElementType.Seat)
-                .HasValue<SofaSlice>(HallElementType.SofaSlice);
-            });
-            //Seats
-            modelBuilder.Entity<Seat>(entity =>
-            {
-                entity.Property(e => e.State).HasConversion<string>();
-                entity.Property(e => e.Category).HasConversion<string>();
-            });
-            modelBuilder.Entity<SofaSlice>(entity =>
-            {
-                entity.HasOne(s => s.Sofa)
-                      .WithMany(s => s.Slices)
-                      .HasForeignKey(s => s.SofaId).OnDelete(DeleteBehavior.Restrict);
+                .HasValue<ChildDot>(Schema.ElementType.ChildDot);
             });
             //BookableElements
-            modelBuilder.Entity<BookableElement>(entity => 
+            modelBuilder.Entity<BookableElement>(entity =>
             {
+                entity.ToTable("booking_elements", schema: "cinema");
                 entity.Property(e => e.Id).ValueGeneratedNever();
-
-            
-            })
+                entity.Property(e => e.Xmin).HasColumnName("xmin").IsConcurrencyToken().ValueGeneratedOnAddOrUpdate();
+                entity.HasDiscriminator(e => e.Type).HasValue<Sofa>(Booking.ElementType.Sofa);
+            });
+            modelBuilder.Entity<Sofa>(entity =>
+            {
+                entity.HasQueryFilter(e => !e.IsDeleted);
+                entity.HasMany(e => e.Childs).WithOne().HasForeignKey(e => e.ParentId).OnDelete(DeleteBehavior.Restrict);
+            });
         }
     }
 }
