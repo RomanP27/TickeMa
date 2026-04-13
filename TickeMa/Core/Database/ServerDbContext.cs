@@ -1,7 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using TickeMa.Core.Booking;
 using TickeMa.Core.Domain;
-using TickeMa.Core.Enums;
 using TickeMa.Core.Schema;
 
 namespace TickeMa.Core.Database

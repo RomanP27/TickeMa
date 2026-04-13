@@ -16,6 +16,7 @@ namespace TickeMa.Core.Booking
         private Seat() : base() { }
         public void MarkAsDeleted()
         {
+            if (IsUsing) throw new InvalidOperationException("Can't delete using object!");
             Child.MarkAsDeleted(this);
             IsDeleted = true;
         }
