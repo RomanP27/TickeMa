@@ -63,6 +63,7 @@ namespace TickeMa.Core.Booking
         /// </summary>
         public void MarkAsDeleted()
         {
+            if (IsUsing) throw new InvalidOperationException("Can't delete using object!");
             foreach (var child in Childs)
             {
                 child.MarkAsDeleted(this);
