@@ -1,4 +1,6 @@
-﻿using System.Collections.Immutable;
+﻿using Microsoft.AspNetCore.Mvc.Diagnostics;
+using System.Collections.Immutable;
+using System.ComponentModel;
 using TickeMa.Core.Contracts;
 using TickeMa.Core.Schema;
 using TickeMa.Core.ValueObjects;
@@ -13,8 +15,15 @@ namespace TickeMa.Core.Booking
     public class Sofa : BookableElement, IDeletable, IRestorable<Sofa>
     {
         private List<ChildDot> _childs = [];
-        public bool IsDeleted  { get; private set;  }
         public IReadOnlyCollection<ChildDot> Childs => _childs;
+        public SofaCategory Category
+        {
+            get; private set
+            {
+                if (value is SofaCategory.None) throw new InvalidEnumArgumentException("Category can't be none!");
+                field = value;
+            }
+        }
         private Sofa() { }
 
         //Works.
@@ -44,7 +53,7 @@ namespace TickeMa.Core.Booking
             }
             if (verifiedSchema.Count != currentSchema.Count)
                 throw new ArgumentException("Some slices are not connected between each other!");
-            var sofa = Create(() => new Sofa(), cmd);
+            var sofa = Create(new Sofa(), cmd);
             sofa._childs.AddRange(cmd.Cords.Select(cord => ChildDot.Create(new ChildPointCreateCommand(cord, sofa, Schema.ElementType.ChildDot))));
             return sofa;
         }
@@ -68,7 +77,6 @@ namespace TickeMa.Core.Booking
         /// <exception cref="InvalidOperationException"></exception>
         public Sofa Restore()
         {
-            if (!IsDeleted) throw new InvalidOperationException("Sofa is not deleted!");
             foreach (var child in Childs)
             {
                 child.Restore(this);

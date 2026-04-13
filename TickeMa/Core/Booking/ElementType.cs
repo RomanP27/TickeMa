@@ -1,10 +1,9 @@
-﻿using System.Diagnostics.Tracing;
-
-namespace TickeMa.Core.Booking
+﻿namespace TickeMa.Core.Booking
 {
-    public enum ElementType
+    public enum ElementType : byte
     {
         None = 0,
-        Sofa
+        Sofa,
+        Seat
     }
 }

@@ -47,15 +47,21 @@ namespace TickeMa.Core.Database
             modelBuilder.Entity<BookableElement>(entity =>
             {
                 entity.ToTable("booking_elements", schema: "cinema");
+                entity.HasQueryFilter(e => !e.IsDeleted);
                 entity.Property(e => e.Id).ValueGeneratedNever();
                 entity.Property(e => e.Xmin).HasColumnName("xmin").IsConcurrencyToken().ValueGeneratedOnAddOrUpdate();
-                entity.HasDiscriminator(e => e.Type).HasValue<Sofa>(Booking.ElementType.Sofa);
+                entity.HasDiscriminator(e => e.Type).HasValue<Sofa>(Booking.ElementType.Sofa)
+                .HasValue<Seat>(Booking.ElementType.Seat);
             });
             modelBuilder.Entity<Sofa>(entity =>
-            {
-                entity.HasQueryFilter(e => !e.IsDeleted);
+            {    
                 entity.HasMany(e => e.Childs).WithOne().HasForeignKey(e => e.ParentId).OnDelete(DeleteBehavior.Restrict);
             });
+            modelBuilder.Entity<Seat>(entity =>
+            {
+                entity.HasOne(e => e.Child).WithOne().HasForeignKey<ChildDot>(e => e.ParentId).OnDelete(DeleteBehavior.Restrict);
+            });
+
         }
     }
 }
