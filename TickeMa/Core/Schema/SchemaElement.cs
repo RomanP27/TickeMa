@@ -17,15 +17,14 @@ namespace TickeMa.Core.Schema
         public Hall Hall { get; private set; }
         public Guid Id { get; private set; }
         public Coordinates Coordinates { get; private set; }
-        protected static T Create<T>(Func<T> func, SchemaPointCreateCommand command) where T : SchemaElement
+        protected static T Create<T>(T obj, SchemaPointCreateCommand command) where T : SchemaElement
         {
-            var result = func();
-            result.Id = Guid.CreateVersion7();
-            result.Hall = command.Hall;
-            result.HallId = command.Hall.Id;
-            result.Coordinates = command.Coordinates;
-            result.Type = command.Type;
-            return result;
+            obj.Id = Guid.CreateVersion7();
+            obj.Hall = command.Hall;
+            obj.HallId = command.Hall.Id;
+            obj.Coordinates = command.Coordinates;
+            obj.Type = command.Type;
+            return obj;
         }
         protected SchemaElement() { }
         

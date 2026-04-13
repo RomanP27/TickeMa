@@ -25,7 +25,7 @@ namespace TickeMa.Core.Schema
             return this;
         }
         public static ChildDot Create(ChildPointCreateCommand cmd)
-        => Create(() => new ChildDot
+        => Create(new ChildDot
             {
                 ParentId = cmd.BookableElement.Id
             }, cmd);
