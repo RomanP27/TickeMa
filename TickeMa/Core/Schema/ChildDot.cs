@@ -24,11 +24,7 @@ namespace TickeMa.Core.Schema
             IsDeleted = false;
             return this;
         }
-        public static ChildDot Create(ChildPointCreateCommand cmd)
-        => Create(new ChildDot
-            {
-                ParentId = cmd.BookableElement.Id
-            }, cmd);
-        private ChildDot() { }
+        private ChildDot() {}
+        public ChildDot(ChildDotCreateCommand cmd) : base(cmd) { ParentId = cmd.ParentId; }
     }
 }

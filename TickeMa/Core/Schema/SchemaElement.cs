@@ -14,19 +14,16 @@ namespace TickeMa.Core.Schema
                 field = value;
             }
         }
-        public Hall Hall { get; private set; }
         public Guid Id { get; private set; }
         public Coordinates Coordinates { get; private set; }
-        protected static T Create<T>(T obj, SchemaPointCreateCommand command) where T : SchemaElement
-        {
-            obj.Id = Guid.CreateVersion7();
-            obj.Hall = command.Hall;
-            obj.HallId = command.Hall.Id;
-            obj.Coordinates = command.Coordinates;
-            obj.Type = command.Type;
-            return obj;
-        }
         protected SchemaElement() { }
+        protected SchemaElement(SchemaDotCreateCommand cmd) 
+        {
+            Id = Guid.CreateVersion7();
+            HallId = cmd.OwnerId;
+            Coordinates = cmd.Coordinates;
+            Type = cmd.Type;
+        }
         
     }
 }

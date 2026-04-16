@@ -1,9 +1,7 @@
-﻿using Microsoft.AspNetCore.Mvc.Diagnostics;
-using System.Collections.Immutable;
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using TickeMa.Core.Contracts;
+using TickeMa.Core.Extensions;
 using TickeMa.Core.Schema;
-using TickeMa.Core.ValueObjects;
 
 namespace TickeMa.Core.Booking
 {
@@ -24,38 +22,12 @@ namespace TickeMa.Core.Booking
                 field = value;
             }
         }
-        private Sofa() { }
-
-        //Works.
-        /// <summary>
-        /// Create the sofa.
-        /// </summary>
-        /// <param name="cmd"></param>
-        /// <returns></returns>
-        /// <exception cref="ArgumentException">Thrown when there are collisions or disconnected slices.</exception>
-        public static Sofa CreateSofa(SofaCreateCommand cmd)
+        private Sofa() : base() { } 
+        public Sofa(SofaCreateCommand cmd) : base(cmd)
         {
-            var currentSchema = cmd.Cords.ToImmutableHashSet();
-            if (currentSchema.Count < cmd.Cords.Count) throw new ArgumentException("Collisions are discovered!");
-            var verifiedSchema = new HashSet<Coordinates>();
-            var queue = new Queue<Coordinates>();
-            var startNode = currentSchema.First();
-            queue.Enqueue(startNode);
-            verifiedSchema.Add(startNode);
-            while (queue.Count > 0)
-            {
-                var cord = queue.Dequeue();
-                foreach (var neighbour in GetNeighbours(currentSchema, cord))
-                {
-                    if (verifiedSchema.Add(neighbour))
-                        queue.Enqueue(neighbour);
-                }
-            }
-            if (verifiedSchema.Count != currentSchema.Count)
-                throw new ArgumentException("Some slices are not connected between each other!");
-            var sofa = Create(new Sofa(), cmd);
-            sofa._childs.AddRange(cmd.Cords.Select(cord => ChildDot.Create(new ChildPointCreateCommand(cord, sofa, Schema.ElementType.ChildDot))));
-            return sofa;
+            if (cmd.Cords is null || cmd.Cords.Count is 0) throw new ArgumentException("Sofa must have at least one segment.");
+            if (!cmd.Cords.CheckRelationsUsingBFS()) throw new ArgumentException("Sofa segments must be connected.");
+            _childs.AddRange(cmd.Cords.Select(x => new ChildDot(new ChildDotCreateCommand(x, Id, HallId, Schema.ElementType.ChildDot))));
         }
         //Works.
         /// <summary>
@@ -63,7 +35,6 @@ namespace TickeMa.Core.Booking
         /// </summary>
         public void MarkAsDeleted()
         {
-            if (IsUsing) throw new InvalidOperationException("Can't delete using object!");
             foreach (var child in Childs)
             {
                 child.MarkAsDeleted(this);
@@ -94,22 +65,5 @@ namespace TickeMa.Core.Booking
         /// <param name="schema"></param>
         /// <param name="coordinates"></param>
         /// <returns></returns>
-        private static IEnumerable<Coordinates> GetNeighbours(ImmutableHashSet<Coordinates> schema, Coordinates coordinates)
-        {
-            var up = new Coordinates(x: coordinates.X, y: coordinates.Y + 1);
-            if (schema.Contains(up)) yield return up;
-            if (coordinates.Y != 0)
-            {
-                var down = new Coordinates(x: coordinates.X, y: coordinates.Y - 1);
-                if (schema.Contains(down)) yield return down;
-            }
-            if (coordinates.X != 0)
-            {
-                var left = new Coordinates(x: coordinates.X - 1, y: coordinates.Y);
-                if (schema.Contains(left)) yield return left;
-            }
-            var right = new Coordinates (x: coordinates.X + 1, y: coordinates.Y);
-            if (schema.Contains(right)) yield return right;
-        }
     }
 }
