@@ -14,9 +14,12 @@ namespace TickeMa.Core.Booking
             } 
         }
         private Seat() : base() { }
+        public Seat(SeatCreateCommand cmd) : base(cmd)
+        { 
+            Child = new ChildDot(new ChildDotCreateCommand(cmd.Cords, Id, HallId, Schema.ElementType.ChildDot));
+        }
         public void MarkAsDeleted()
         {
-            if (IsUsing) throw new InvalidOperationException("Can't delete using object!");
             Child.MarkAsDeleted(this);
             IsDeleted = true;
         }
@@ -25,12 +28,6 @@ namespace TickeMa.Core.Booking
             Child.Restore(this);
             IsDeleted = false;
             return this;
-        }
-        public static Seat Create(SeatCreateCommand cmd) 
-        {
-            var seat = Create(new Seat(), cmd);
-            seat.Child = ChildDot.Create(new ChildPointCreateCommand(cmd.Cords, seat, Schema.ElementType.ChildDot));
-            return seat;
         }
     }
 }

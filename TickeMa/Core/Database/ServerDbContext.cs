@@ -24,8 +24,8 @@ namespace TickeMa.Core.Database
                 entity.Property(e => e.Xmin).HasColumnName("xmin").IsConcurrencyToken().ValueGeneratedOnAddOrUpdate();
                 entity.HasIndex(e => e.Name).IsUnique().HasFilter("\"is_deleted\" = false");
                 entity.Property(e => e.Status).HasConversion<string>();
-                entity.HasMany(e => e.Schema).WithOne(e => e.Hall).HasForeignKey(e => e.HallId).OnDelete(DeleteBehavior.Restrict);
-                entity.HasMany(e => e.BookableElements).WithOne(e => e.Hall).HasForeignKey(e => e.HallId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasMany(e => e.Schema).WithOne().HasForeignKey(e => e.HallId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasMany(e => e.BookableElements).WithOne().HasForeignKey(e => e.HallId).OnDelete(DeleteBehavior.Restrict);
             });
             //HallElements
             modelBuilder.Entity<SchemaElement>(entity =>
